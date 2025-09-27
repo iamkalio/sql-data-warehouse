@@ -1,0 +1,31 @@
+services:
+  sqlexpress:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sql-express
+    restart: unless-stopped
+    ports:
+      - "1433:1433"
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_PID=Express
+      - MSSQL_SA_PASSWORD=Str0ng!Pass
+
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+      - ./datasets:/var/opt/datasets
+
+  #web-based SQL client
+  sqlpad:
+    image: sqlpad/sqlpad:latest
+    container_name: sqlpad
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - SQLPAD_ADMIN=admin
+      - SQLPAD_ADMIN_PASSWORD=adminpass
+    depends_on:
+      - sqlexpress
+
+volumes:
+  sqlserver-data:
